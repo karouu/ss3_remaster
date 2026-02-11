@@ -17,6 +17,8 @@ develop-eggs
 pip-log.txt
 *.log
 tmp.sh
+*.tar.gz
+__pycache__/
 
 # Unit test / coverage reports
 htmlcov
