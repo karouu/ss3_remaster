@@ -210,8 +210,11 @@ class UDPRelay(object):
                     return
         addrs = self._dns_cache.get(server_addr, None)
         if addrs is None:
+            try:
                 addrs = socket.getaddrinfo(server_addr, server_port, 0,
                                            socket.SOCK_DGRAM, socket.SOL_UDP)
+            except socket.gaierror:
+                addrs = None
             if not addrs:
                 # drop
                 return
@@ -308,7 +311,14 @@ class UDPRelay(object):
         if client_addr:
             logging.debug("send udp response to %s:%d"
                           % (client_addr[0], client_addr[1]))
+            try:
                 self._server_socket.sendto(response, client_addr)
+            except IOError as e:
+                err = eventloop.errno_from_exception(e)
+                if err in (errno.EINPROGRESS, errno.EAGAIN):
+                    pass
+                else:
+                    shell.print_exception(e)
         else:
             # this packet is from somewhere else we know
             # simply drop that packet
